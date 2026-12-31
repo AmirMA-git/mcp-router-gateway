@@ -8,9 +8,13 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-B66D77?style=flat-square" alt="MIT License" /></a>
 </p>
 
-**Multi-model LLM & tool-call router featuring cost/latency selection, provider circuit breakers, TTL response caching, token cost accounting, and a modern observability dashboard.**
+Multi-model LLM router with cost/latency selection, per-provider circuit breakers, TTL response caching, token cost tracking, and a static observability dashboard.
 
 ---
+
+## Background
+
+Hardcoding a single LLM provider makes production AI features vulnerable to rate limits, regional timeouts, and runaway token bills. `mcp-router-gateway` implements a stdlib-only routing core (`router/engine.py`) that selects across local (`Ollama`, `vLLM`) and hosted (`Gemini`, `OpenAI`, `Anthropic`) models by `lowest_cost` or `lowest_latency`, trips circuit breakers on consecutive failures, serves repeated prompts from a TTL cache at zero cost, and tracks cumulative spend per route.
 
 ## Observability Dashboard & CLI Preview
 
@@ -22,12 +26,7 @@
   <img src="docs/cli-preview.svg" alt="MCP Router Gateway CLI Output" width="100%" />
 </p>
 
-## Engineering Capabilities
-
-- **Cost & Latency Routing Strategies**: Dynamically selects across local (`Ollama` / `vLLM`) and hosted (`Google Gemini`, `OpenAI`, `Anthropic`) models via `lowest_cost`, `lowest_latency`, or ordered failover chains.
-- **Provider Circuit Breakers**: Automatically trips degraded upstreams after configurable consecutive failures and routes traffic to healthy fallbacks during cooldown windows.
-- **Deterministic TTL Cache**: Deduplicates repeated prompts with zero-cost sub-millisecond cache hits.
-- **Token & USD Cost Ledger**: Tracks prompt/completion token counts, failover rates, cache hit ratios, and cumulative spend per model.
+---
 
 ## Quick Start
 
@@ -35,13 +34,20 @@
 git clone https://github.com/AmirMA-git/mcp-router-gateway.git
 cd mcp-router-gateway
 
-# Run unit tests (failover, circuit breaker, TTL cache, cost accounting)
+# Run routing, circuit-breaker failover, and cache demo CLI
+python3 router_cli.py --strategy lowest_cost
+
+# Run unit tests
 python3 -m unittest discover -s tests -v
 
-# Preview the Observability Dashboard
+# Serve the static observability dashboard
 python3 -m http.server 8091 --directory dashboard
 ```
 
+PEP 621 packaging (`pip install .` exposing `mcp-router`) and a Python 3.12 `Dockerfile` are included.
+
+---
+
 ## License
 
-Released under the [MIT License](LICENSE). Maintained by [Amir M. Alimadadi](https://am-alimadadi.com).
+MIT License. See [LICENSE](LICENSE). Maintained by [Amir M. Alimadadi](https://am-alimadadi.com).
