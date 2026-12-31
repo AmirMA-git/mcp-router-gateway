@@ -12,10 +12,14 @@
 
 ---
 
-## Observability Dashboard Preview
+## Observability Dashboard & CLI Preview
 
 <p align="center">
   <img src="docs/dashboard-preview.png" alt="MCP Router Gateway Observability Dashboard" width="100%" />
+</p>
+
+<p align="center">
+  <img src="docs/cli-preview.svg" alt="MCP Router Gateway CLI Output" width="100%" />
 </p>
 
 ## Engineering Capabilities
